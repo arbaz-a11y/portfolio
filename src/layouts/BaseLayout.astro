@@ -75,6 +75,11 @@ const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site) : null
 
     <link rel="icon" type="image/svg+xml" href={favicon} />
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    <noscript>
+      <style>
+        img[loading="lazy"] { opacity: 1; }
+      </style>
+    </noscript>
 
     <!-- Prevent FOUC: load theme before render -->
     <script is:inline>
@@ -96,6 +101,17 @@ const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site) : null
     <Footer />
     <BackToTop />
     <script>
+      const lazyImages = document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]');
+      const revealImage = (img: HTMLImageElement) => img.classList.add('loaded');
+      lazyImages.forEach((img) => {
+        if (img.complete) {
+          revealImage(img);
+        } else {
+          img.addEventListener('load', () => revealImage(img), { once: true });
+          img.addEventListener('error', () => revealImage(img), { once: true });
+        }
+      });
+
       // Reveal-on-scroll (dependency-free)
       const els = document.querySelectorAll('.reveal');
       if ('IntersectionObserver' in window && window.matchMedia('(prefers-reduced-motion: reduce)').matches === false) {
